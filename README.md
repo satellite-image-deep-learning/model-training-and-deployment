@@ -91,6 +91,8 @@ A GPU is required for training deep learning models (but not necessarily for inf
 # Model deployment
 This section discusses how to get a trained machine learning & specifically deep learning model into production.
 
+* [openEO Geospatial AI Playbook](https://github.com/Open-EO/openeo-python-client/blob/master/docs/cookbook/geospatial-ai-playbook.md) -> Practical guide to consistent feature extraction for training and inference, ONNX export, and deploying trained models with openEO.
+
 ## Rest API on dedicated server
 A common approach to serving up deep learning model inference code is to wrap it in a rest API. The API can be implemented in python (flask or FastAPI), and hosted on a dedicated server e.g. EC2 instance. Note that making this a scalable solution will require significant experience.
 * Basic API: https://blog.keras.io/building-a-simple-keras-deep-learning-rest-api.html with code [here](https://github.com/jrosebr1/simple-keras-rest-api)
