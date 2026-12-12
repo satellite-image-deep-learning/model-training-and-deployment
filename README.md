@@ -54,6 +54,7 @@
 Models are typically trained and inferenced on relatively small images. To inference on a large image it is necessary to use a sliding window over the image, inference on each window, then combining the results. However lower confidence predicitons will be made at the edges of the window where objects may be partially cropped. In segmentation it is typical to crop the edge regions of the prediction, and stitch together predictions into a mosaic. For object detection a framework called [sahi](https://github.com/obss/sahi) has been developed, which intelligently merges bounding box predictions.
 
 ## Streaming datasets
+- [Rumi](https://github.com/asterisk-labs/rumi) -> Raster and datacube storage with independently compressed frames, windowed and batched reads, and GPU decoding via CUDA or Metal.
 - [pytorch-cloud-geotiff-optimization](https://github.com/microsoft/pytorch-cloud-geotiff-optimization) -> A toolkit for optimizing cloud GeoTIFF streaming in PyTorch. Achieves 20x throughput and 90% GPU utilization through optimized data loading and compression.
 - [litdata](https://github.com/Lightning-AI/litData) -> by Lightning
 
