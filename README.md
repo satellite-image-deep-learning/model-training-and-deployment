@@ -285,6 +285,6 @@ Onboard filtering can reduce downlink volume. Test memory, power and latency lim
 * [Jetson nanosatellite](https://news.developer.nvidia.com/lockheed-martin-usc-jetson-nanosatellite/) → Announcement of a Lockheed Martin and USC research payload.
 * [Model compression in space](https://medium.com/gsi-technology/an-overview-of-model-compression-techniques-for-deep-learning-in-space-3fd8d4ce84e5) → Overview of reducing memory and compute requirements onboard.
 * [Palantir Edge AI in space](https://blog.palantir.com/edge-ai-in-space-93d793433a1e) → Onboard inference case study and mission constraints.
-* [Sony Spresense in space](https://developer.sony.com/posts/the-spresense-microcontroller-board-launched-in-space/) → Hardware mission report and vision applications.
+* [Sony Spresense in space](https://developer.spresense.sony-semicon.com/posts/sonys-spresense-microcontroller-board-launched-into-space) → Hardware mission report and vision applications.
 * [Spiral Blue](https://spiralblue.space/) → Overview of commercial space computing hardware.
 * [WorldFloods in space](https://watchers.news/2021/07/11/worldfloods-ai-pioneered-at-oxford-for-global-flood-mapping-launches-into-space/) → Launch report on satellite flood mapping.
