@@ -10,248 +10,281 @@
 
 </div>
 
-# Model training best practice
-* Almost all imagery data on the internet is in 3 band RGB format, and model training code often requires adaptation to work with multiband data (e.g. 13-band Sentinel 2). Typically this involves updating the number of channels accepted by the first layer of the model, but there are also challenges related to data normalisation
-* In general, classification and object detection models are treated using transfer learning, where the majority of the weights are not updated in training but have been pre computed using standard vision datasets such as ImageNet
-* Since satellite images are typically very large, it is common to chip/tile them before processing. Alternatively checkout [Fully Convolutional Image Classification on Arbitrary Sized Image](https://learnopencv.com/fully-convolutional-image-classification-on-arbitrary-sized-image/) -> TLDR replace the fully-connected layer with a convolution-layer
-* Use image augmentation in train and val, but not test
-* In general, larger models will outperform smaller models, but require larger training datasets. Start with a small model to establish baseline then increase the size
-* If model performance in unsatisfactory, try to increase your dataset size before switching to exotic model architectures
-* In training, whenever possible increase the batch size, as small batch sizes produce poor normalization statistics
-* The vast majority of the literature uses supervised learning with the requirement for large volumes of annotated data, which is a bottleneck to development and deployment. We are just starting to see self-supervised approaches applied to remote sensing data
-* For general guidance on dataset size see [this issue](https://github.com/ultralytics/yolov5/issues/3306)
-* Read [A Recipe for Training Neural Networks](http://karpathy.github.io/2019/04/25/recipe/) by Andrej Karpathy
-* [Seven steps towards a satellite imagery dataset](https://omdena.com/blog/satellite-imagery-dataset/)
-* [How to implement augmentations for Multispectral Satellite Images Segmentation using Fastai-v2 and Albumentations](https://towardsdatascience.com/how-to-implement-augmentations-for-multispectral-satellite-images-segmentation-using-fastai-v2-and-ea3965736d1)
-* [Leveraging Geolocation Data for Machine Learning: Essential Techniques](https://towardsdatascience.com/leveraging-geolocation-data-for-machine-learning-essential-techniques-192ce3a969bc) -> A Gentle Guide to Feature Engineering and Visualization with Geospatial data, in Plain English
-* [Image Classification Labeling: Single Class versus Multiple Class Projects](https://www.azavea.com/blog/2020/06/08/image-classification-labeling-single-class-versus-multiple-class-projects/)
-* [Image Augmentations for Aerial Datasets](https://blog.roboflow.com/image-augmentations-for-aerial-datasets/)
-* [Visualise Embeddings with Tensorboard](https://medium.com/gsi-technology/visualising-embeddings-using-t-sne-8fd4e31b56e2) -> also checkout the [Tensorflow Embedding Projector](https://projector.tensorflow.org/)
-* [Introduction to Satellite Image Augmentation with Generative Adversarial Networks - video](https://geoawesome.com/introduction-to-satellite-image-augmentation-with-generative-adversarial-networks/)
-* [Use Gradio and W&B together to monitor training and view predictions](https://wandb.ai/abidlabs/your-test-project/reports/How-Gradio-and-W-B-Work-Beautifully-Together---Vmlldzo4MTk0MzI)
-* [Every important satellite imagery analysis project is challenging, but here are ten straightforward steps to get started](https://medium.com/futuring-peace/how-to-change-the-world-from-space-d4186e76da43)
-* [Challenges with SpaceNet 4 off-nadir satellite imagery: Look angle and target azimuth angle](https://medium.com/the-downlinq/challenges-with-spacenet-4-off-nadir-satellite-imagery-look-angle-and-target-azimuth-angle-2402bc4c3cf6) -> building prediction in images taken at nearly identical look angles — for example, 29 and 30 degrees — produced radically different performance scores.
-* [How not to test your deep learning algorithm?](https://medium.com/earthcube-stories/how-not-to-test-your-deep-learning-algorithm-c435993f873b) - bad ideas to avoid
-* [AI products and remote sensing: yes, it is hard and yes, you need a good infra](https://medium.com/earthcube-stories/ai-products-and-remote-sensing-yes-it-is-hard-and-yes-you-need-a-good-infra-4b5d6cf822f1) -> advice on building an in-house data annotation service
-* [Boosting object detection performance through ensembling on satellite imagery](https://medium.com/earthcube-stories/boosting-object-detection-performance-through-ensembling-on-satellite-imagery-949e891dfb28)
-* [How to use deep learning on satellite imagery — Playing with the loss function](https://medium.com/earthcube-stories/techsecret-how-to-use-deep-learning-on-satellite-imagery-episode-1-playing-with-the-loss-8fc05c90a63a)
-* [On the importance of proper data handling](https://medium.com/picterra/on-the-importance-of-proper-data-handling-part-1-b78e4bfd9a7c)
-* [Generate SSD anchor box aspect ratios using k-means clustering](https://github.com/tensorflow/models/blob/master/research/object_detection/colab_tutorials/generate_ssd_anchor_box_aspect_ratios_using_k_means_clustering.ipynb) -> tutorial showing how to discover a set of aspect ratios that are custom-fit for your dataset, applied to tensorflow object detection
-* [Transfer Learning on Greyscale Images: How to Fine-Tune Pretrained Models on Black-and-White Datasets](https://towardsdatascience.com/transfer-learning-on-greyscale-images-how-to-fine-tune-pretrained-models-on-black-and-white-9a5150755c7a)
-* [How to create a DataBlock for Multispectral Satellite Image Segmentation with the Fastai](https://towardsdatascience.com/how-to-create-a-datablock-for-multispectral-satellite-image-segmentation-with-the-fastai-v2-bc5e82f4eb5)
-* [A comprehensive list of ML and AI acronyms and abbreviations](https://github.com/AgaMiko/machine-learning-acronyms)
-* [Finding an optimal number of “K” classes for unsupervised classification on Remote Sensing Data](https://medium.com/@tobyzawthuhtet/finding-an-optimal-number-of-k-classes-for-unsupervised-classification-on-remote-sensing-data-35a5faa0a608) -> i.e 'elbow' method
-* Supplement your training data with 'negative' examples which are created through random selection of regions of the image that contain no objects of interest, read [Setting a Foundation for Machine Learning](https://medium.com/the-downlinq/setting-a-foundation-for-machine-learning-datasets-and-labeling-9733ec48a592)
-* The law of diminishing returns often applies to dataset size, read [Quantifying the Effects of Resolution on Image Classification Accuracy](https://medium.com/the-downlinq/quantifying-the-effects-of-resolution-on-image-classification-accuracy-7d657aca7701)
-* [Implementing Transfer Learning from RGB to Multi-channel Imagery](https://towardsdatascience.com/implementing-transfer-learning-from-rgb-to-multi-channel-imagery-f87924679166) -> Medium article which discusses how to convert a model trained on 3 channels to more channels, adding an additional 12 channels to the original 3 channel RGB image, uses Keras
-* [satellite-segmentation-pytorch](https://github.com/obravo7/satellite-segmentation-pytorch) -> explores a wide variety of image augmentations to increase training dataset size
-* [How to create a custom Dataset / Loader in PyTorch, from Scratch, for multi-band Satellite Images Dataset from Kaggle](https://medium.com/analytics-vidhya/how-to-create-a-custom-dataset-loader-in-pytorch-from-scratch-for-multi-band-satellite-images-c5924e908edf) -> uses the 38-Cloud dataset
-* [How To Normalize Satellite Images for Deep Learning](https://medium.com/sentinel-hub/how-to-normalize-satellite-images-for-deep-learning-d5b668c885af)
-* [ML Tooling 2022](https://developmentseed.org/blog/2022-09-27-ml-tooling) by developmentseed
-* [How to evaluate detection performance…with object or pixel approaches?](https://elisecolin.medium.com/how-to-evaluate-detection-performance-with-object-or-pixel-approaches-bcc3181c3379)
+**[Practical usability](USABILITY.md)** · 🟢 Documented open-source workflow · 🟡 Setup, access or licensing caveat · 🔴 Confirmed blocker
 
-# Processing large images
-Models are typically trained and inferenced on relatively small images. To inference on a large image it is necessary to use a sliding window over the image, inference on each window, then combining the results. However lower confidence predicitons will be made at the edges of the window where objects may be partially cropped. In segmentation it is typical to crop the edge regions of the prediction, and stitch together predictions into a mosaic. For object detection a framework called [sahi](https://github.com/obss/sahi) has been developed, which intelligently merges bounding box predictions.
+An LLM reviewed documentation and source code without running workloads. Background reading is unmarked. See the [assessments and sources](USABILITY.csv) or [contribute a resource](CONTRIBUTING.md).
 
-## Streaming datasets
-- [Rumi](https://github.com/asterisk-labs/rumi) -> Raster and datacube storage with independently compressed frames, windowed and batched reads, and GPU decoding via CUDA or Metal.
-- [pytorch-cloud-geotiff-optimization](https://github.com/microsoft/pytorch-cloud-geotiff-optimization) -> A toolkit for optimizing cloud GeoTIFF streaming in PyTorch. Achieves 20x throughput and 90% GPU utilization through optimized data loading and compression.
-- [litdata](https://github.com/Lightning-AI/litData) -> by Lightning
+## Contents
 
-# Metrics
-A number of metrics are common to all model types (but can have slightly different meanings in contexts such as object detection), whilst other metrics are very specific to particular classes of model. The correct choice of metric is particularly critical for imbalanced dataset problems, e.g. object detection
-* TP = true positive, FP = false positive, TN = true negative, FN = false negative
-* `Precision` is the % of correct positive predictions, calculated as `precision = TP/(TP+FP)`
-* `Recall` or **true positive rate** (TPR), is the % of true positives captured by the model, calculated as `recall = TP/(TP+FN)`. Note that FN is not possible in object detection, so recall is not appropriate.
-* The `F1 score` (also called the F-score or the F-measure) is the harmonic mean of precision and recall, calculated as `F1 = 2*(precision * recall)/(precision + recall)`. It conveys the balance between the precision and the recall. [Ref](https://machinelearningmastery.com/classification-accuracy-is-not-enough-more-performance-measures-you-can-use/)
-* The **false positive rate** (FPR), calculated as `FPR = FP/(FP+TN)` is often plotted against recall/TPR in an [ROC curve](https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc) which shows how the TPR/FPR tradeoff varies with classification threshold. Lowering the classification threshold returns more true positives, but also more false positives. Note that since FN is not possible in object detection, ROC curves are not appropriate.
-* Precision-vs-recall curves visualise the tradeoff between making false positives and false negatives
-* [Accuracy](https://en.wikipedia.org/wiki/Accuracy_and_precision#In_binary_classification) is the most commonly used metric in 'real life' but can be a highly misleading metric for imbalanced data sets.
-* `IoU` is an object detection specific metric, being the average intersect over union of prediction and ground truth bounding boxes for a given confidence threshold
-* `mAP@0.5` is another object detection specific metric, being the mean value of the average precision for each class. `@0.5` sets a threshold for how much of the predicted bounding box overlaps the ground truth bounding box, i.e. "minimum 50% overlap"
-* For more comprehensive definitions checkout [Object-Detection-Metrics](https://github.com/rafaelpadilla/Object-Detection-Metrics)
-* [olmoearth_inferenceX](https://github.com/2imi9/olmoearth_inferenceX) -> evaluates Earth-observation map outputs with confidence-based review, sampled-label accuracy estimates, uncertainty intervals and comparisons between maps; supports OlmoEarth and other model outputs without running inference.
-* [PaPPI](https://github.com/microsoft/PaPPI) -> Protocol-aware Prediction-Powered Inference for estimating deployment-area crop-map accuracy or macro-F1 with confidence intervals from biased field labels and unlabeled deployment samples. Paper: Crop Mapping Evaluation under Sampling Bias
+* [Training](#training)
+* [Large images and streaming](#large-images-and-streaming)
+* [Evaluation](#evaluation)
+* [Hosted notebooks and GPUs](#hosted-notebooks-and-gpus)
+* [Model deployment](#model-deployment)
+* [Serving and optimisation](#serving-and-optimisation)
+* [Tracking and monitoring](#tracking-and-monitoring)
+* [AWS](#aws)
+* [AWS serverless inference](#aws-serverless-inference)
+* [AWS infrastructure and orchestration](#aws-infrastructure-and-orchestration)
+* [AWS examples](#aws-examples)
+* [Google Cloud](#google-cloud)
+* [Microsoft Azure](#microsoft-azure)
+* [Web apps](#web-apps)
+* [Onboard inference](#onboard-inference)
 
-# Cloud GPUs
-A GPU is required for training deep learning models (but not necessarily for inferencing), and this section lists a couple of free Jupyter environments with GPU available. There is a good overview of online Jupyter development environments [on the fastai site](https://course19.fast.ai). For personal projects I have historically used Google Colab with data hosted on Google Drive. The landscape for GPU providers is constantly changing. I currently recommend [lightning.ai](https://lightning.ai/) or AWS
+## Training
 
-## Google Colab
-* Collaboratory [notebooks](https://colab.research.google.com) with GPU as a backend for free for 12 hours at a time. Note that the GPU may be shared with other users, so if you aren't getting good performance try reloading.
-* Also a pro tier for $10 a month -> https://colab.research.google.com/signup
-* Tensorflow, pytorch & fastai available but you may need to update them
-* [Colab Alive](https://chrome.google.com/webstore/detail/colab-alive/eookkckfbbgnhdgcbfbicoahejkdoele?hl=en) is a chrome extension that keeps Colab notebooks alive.
-* [colab-ssh](https://github.com/WassimBenzarti/colab-ssh) -> lets you ssh to a colab instance like it’s an EC2 machine and install packages that require full linux functionality
+Start with a small baseline. Split scenes by location and acquisition date before tiling so overlapping chips stay together. Fit normalisation on the training split and apply the same transform to validation, test and inference inputs. For multispectral images, record band order, scaling and no-data handling.
 
-## Kaggle
-* Free to use
-* GPU Kernels - may run for 1 hour
-* Tensorflow, pytorch & fastai available but you may need to update them
-* Advantage that many datasets are already available
+Apply random augmentation to training samples and transform masks and boxes consistently. Keep validation repeatable. Tune the learning rate and batch size together, and decide which layers to fine-tune using held-out results. Record split IDs, seeds, environment, configuration and checkpoint selection.
 
-# Model deployment
-This section discusses how to get a trained machine learning & specifically deep learning model into production.
+* 🟢 [JAX](https://github.com/google/jax) → Compile and differentiate numerical functions.
+* 🟢 [Julia](https://julialang.org/) → Run numerical experiments locally.
+* 🟢 [Kornia](https://github.com/kornia/kornia) → Apply differentiable vision transforms to tensors.
+* 🟢 [TensorFlow Embedding Projector](https://projector.tensorflow.org/) → Explore embeddings in the browser.
+* 🟡 [Choosing the number of clusters](https://medium.com/@tobyzawthuhtet/finding-an-optimal-number-of-k-classes-for-unsupervised-classification-on-remote-sensing-data-35a5faa0a608) → Use the elbow method on remote sensing data. · *Input preparation needs checking.*
+* 🟡 [Fully convolutional classification](https://learnopencv.com/fully-convolutional-image-classification-on-arbitrary-sized-image/) → Adapt a PyTorch classifier to different image sizes. · *Torchvision compatibility needs checking.*
+* 🟡 [Geolocation features](https://towardsdatascience.com/leveraging-geolocation-data-for-machine-learning-essential-techniques-192ce3a969bc) → Engineer spatial predictors from addresses and coordinates. · *Check geocoding access requirements.*
+* 🟡 [Gradio and Weights & Biases](https://wandb.ai/abidlabs/your-test-project/reports/How-Gradio-and-W-B-Work-Beautifully-Together---Vmlldzo4MTk0MzI) → Monitor predictions during training. · *Hosted tracking requires an account.*
+* 🟡 [Multiband PyTorch data loader](https://medium.com/analytics-vidhya/how-to-create-a-custom-dataset-loader-in-pytorch-from-scratch-for-multi-band-satellite-images-c5924e908edf) → Write a custom Dataset for satellite imagery. · *Full tutorial requires membership.*
+* 🟡 [Multispectral augmentation](https://towardsdatascience.com/how-to-implement-augmentations-for-multispectral-satellite-images-segmentation-using-fastai-v2-and-ea3965736d1) → Transform images and masks using fastai and Albumentations. · *Library versions need checking.*
+* 🟡 [Multispectral DataBlock](https://towardsdatascience.com/how-to-create-a-datablock-for-multispectral-satellite-image-segmentation-with-the-fastai-v2-bc5e82f4eb5) → Build a fastai segmentation data pipeline. · *Full tutorial requires membership.*
+* 🟡 [RGB to multichannel transfer learning](https://towardsdatascience.com/implementing-transfer-learning-from-rgb-to-multi-channel-imagery-f87924679166) → Adapt pretrained layers for additional bands. · *Backbone compatibility needs checking.*
+* 🟡 [satellite-segmentation-pytorch](https://github.com/obravo7/satellite-segmentation-pytorch) → Train a U-Net and generate segmentation labels. · *No clear software licence.*
+* 🟡 [SSD anchor ratios](https://github.com/tensorflow/models/blob/master/research/object_detection/colab_tutorials/generate_ssd_anchor_box_aspect_ratios_using_k_means_clustering.ipynb) → Cluster XML annotations to generate a TensorFlow detector configuration. · *TensorFlow environment is unpinned.*
+* 🟡 [TensorBoard embedding visualisation](https://medium.com/gsi-technology/visualising-embeddings-using-t-sne-8fd4e31b56e2) → Inspect embeddings with t-SNE. · *Full tutorial requires membership.*
+* 🟡 [Transfer learning on greyscale images](https://towardsdatascience.com/transfer-learning-on-greyscale-images-how-to-fine-tune-pretrained-models-on-black-and-white-9a5150755c7a) → Adapt pretrained networks to one input channel. · *Example environment is unspecified.*
+* [A recipe for training neural networks](http://karpathy.github.io/2019/04/25/recipe/) → Practical advice on baselines, debugging and overfitting.
+* [Building a satellite imagery dataset](https://omdena.com/blog/satellite-imagery-dataset/) → A checklist for collecting imagery and labels.
+* [Choosing a loss function](https://medium.com/earthcube-stories/techsecret-how-to-use-deep-learning-on-satellite-imagery-episode-1-playing-with-the-loss-8fc05c90a63a) → Experiments with segmentation objectives on satellite images.
+* [Data handling for imagery](https://medium.com/picterra/on-the-importance-of-proper-data-handling-part-1-b78e4bfd9a7c) → Why data preparation affects model quality.
+* [Dataset design and labelling](https://medium.com/the-downlinq/setting-a-foundation-for-machine-learning-datasets-and-labeling-9733ec48a592) → The role of negative examples in training data.
+* [Development Seed ML tooling in 2022](https://developmentseed.org/blog/2022-09-27-ml-tooling) → Historical survey of tooling choices. Only the site shell was accessible.
+* [Ensembling aerial detectors](https://medium.com/earthcube-stories/boosting-object-detection-performance-through-ensembling-on-satellite-imagery-949e891dfb28) → Discussion of combining predictions from several detectors.
+* [GAN augmentation for satellite imagery](https://geoawesome.com/introduction-to-satellite-image-augmentation-with-generative-adversarial-networks/) → Video introduction to generating additional training imagery.
+* [Getting started with satellite analysis](https://medium.com/futuring-peace/how-to-change-the-world-from-space-d4186e76da43) → Ten suggestions for planning an imagery project.
+* [How not to test a model](https://medium.com/earthcube-stories/how-not-to-test-your-deep-learning-algorithm-c435993f873b) → Common evaluation errors and sources of leakage.
+* [Image augmentations for aerial datasets](https://blog.roboflow.com/image-augmentations-for-aerial-datasets/) → How image orientation and scale affect augmentation choices.
+* [Machine learning acronyms](https://github.com/AgaMiko/machine-learning-acronyms) → Glossary of terminology used in training and evaluation.
+* [Normalising satellite images](https://medium.com/sentinel-hub/how-to-normalize-satellite-images-for-deep-learning-d5b668c885af) → Comparison of scaling and percentile strategies.
+* [Object or pixel evaluation](https://elisecolin.medium.com/how-to-evaluate-detection-performance-with-object-or-pixel-approaches-bcc3181c3379) → How evaluation units affect detection results.
+* [Remote sensing infrastructure](https://medium.com/earthcube-stories/ai-products-and-remote-sensing-yes-it-is-hard-and-yes-you-need-a-good-infra-4b5d6cf822f1) → An engineering case study on managing imagery and labels.
+* [Resolution and classification accuracy](https://medium.com/the-downlinq/quantifying-the-effects-of-resolution-on-image-classification-accuracy-7d657aca7701) → Experiments on the relationship between spatial resolution and performance.
+* [SpaceNet 4 off-nadir challenges](https://medium.com/the-downlinq/challenges-with-spacenet-4-off-nadir-satellite-imagery-look-angle-and-target-azimuth-angle-2402bc4c3cf6) → How look angle and azimuth affect detection.
+* [YOLOv5 image size discussion](https://github.com/ultralytics/yolov5/issues/3306) → Discussion of training resolution and dataset size.
 
-* [openEO Geospatial AI Playbook](https://github.com/Open-EO/openeo-python-client/blob/master/docs/cookbook/geospatial-ai-playbook.md) -> Practical guide to consistent feature extraction for training and inference, ONNX export, and deploying trained models with openEO.
+## Large images and streaming
 
-## Rest API on dedicated server
-A common approach to serving up deep learning model inference code is to wrap it in a rest API. The API can be implemented in python (flask or FastAPI), and hosted on a dedicated server e.g. EC2 instance. Note that making this a scalable solution will require significant experience.
-* Basic API: https://blog.keras.io/building-a-simple-keras-deep-learning-rest-api.html with code [here](https://github.com/jrosebr1/simple-keras-rest-api)
-* Advanced API with request queuing: https://www.pyimagesearch.com/2018/01/29/scalable-keras-deep-learning-rest-api/
-* [How to make a geospatial Rest Api web service with Python, Flask and Shapely - Tutorial](https://hatarilabs.com/ih-en/how-to-make-a-geospatial-rest-api-web-service-with-python-flask-and-shapely-tutorial)
-* [BMW-YOLOv4-Training-Automation](https://github.com/BMW-InnovationLab/BMW-YOLOv4-Training-Automation) -> project that demos training ML model via rest API
-* [Basic REST API for a keras model using FastAPI](https://github.com/SoySauceNZ/backend)
-* [NI4OS-RSSC](https://github.com/risojevicv/NI4OS-RSSC) -> Web Service for Remote Sensing Scene Classification (RS2C) using TensorFlow Serving and Flask
-* [Sat2Graph Inference Server](https://github.com/songtaohe/Sat2Graph/tree/master/docker) -> API in Go for road segmentation model inferencing
-* [API algorithm to apply object detection model to terabyte size satellite images with 800% better performance and 8 times less resources usage](https://github.com/orhannurkan/API-algorithm-for-terabyte-size-images-)
-* [clearcut_detection](https://github.com/QuantuMobileSoftware/clearcut_detection) -> django backend
-* [airbus-ship-detection](https://github.com/jancervenka/airbus-ship-detection) -> CNN with REST API
-* [ftw-inference-api](https://github.com/fieldsoftheworld/ftw-inference-api) -> FastAPI-based implementation of the Fields of the World Inference API based on the OpenAPI specification
+For images that exceed memory, read windows from a cloud-optimised GeoTIFF (COG). Use overlap to reduce edge artefacts, merge duplicate detections and preserve the raster transform when stitching predictions. STAC catalogues help locate scenes and their assets.
 
-## Model serving with GRPC
-GPRC is a framework for implementing Remote Procedure Call (RPC) via HTTP/2. Developed and maintained mainly by Google, it is widely used in the industry. It allows two machines to communicate, similar to HTTP but with better syntax and performance.
-* [deploy-models-with-grpc-pytorch-asyncio](https://github.com/FrancescoSaverioZuppichini/deploy-models-with-grpc-pytorch-asyncio)
-* [Anaximander](https://github.com/microsoft/nxmndr) -> geospatial AI inference server supporting PyTorch, ONNX, Hugging Face and TorchHub models through streaming or batch gRPC and distributed Torch RPC, with model caching and an optional Azure OpenAI proxy.
+* 🟢 [LitData](https://github.com/Lightning-AI/litData) → Stream local training samples in PyTorch.
+* 🟢 [Rumi](https://github.com/asterisk-labs/rumi) → Read raster windows from compressed datacubes.
+* 🟢 [SAHI](https://github.com/obss/sahi) → Run sliced inference on large images.
+* 🟡 [PyTorch cloud GeoTIFF optimisation](https://github.com/microsoft/pytorch-cloud-geotiff-optimization) → Benchmark streaming and train on optimised rasters. · *Training datasets require passwords.*
 
-## TorchServe
-Note: no longer actively maintained
-* https://github.com/pytorch/serve
-* [Deploying Presto to Google Cloud Vertex AI with TorchServe](https://nasaharvest.github.io/presto-embeddings/)
+## Evaluation
 
-## Framework specific model serving
-If you are happy to live with some lock-in, these are good options:
-* [Tensorflow serving](https://github.com/tensorflow/serving) is limited to Tensorflow models
-* [TensorRT_Inference](https://github.com/lzh420202/TensorRT_Inference) -> An oriented object detection framework based on TensorRT
-* [LitServe](https://github.com/Lightning-AI/LitServe) -> augments FastAPI with features like batching, streaming, and GPU autoscaling
-* [sagemaker-inference-toolkit](https://github.com/aws/sagemaker-inference-toolkit) -> Serve machine learning models within a Docker container using AWS SageMaker
+Report the evaluation unit, split and threshold. With rare targets, include precision and recall alongside accuracy. For segmentation, specify how no-data pixels and empty classes affect intersection over union. For detection, state the matching threshold and average precision convention.
 
-## Framework agnostic model serving
-* The [Triton Inference Server](https://github.com/triton-inference-server/server) provides an optimized cloud and edge inferencing solution. Read [CAPE Analytics Uses Computer Vision to Put Geospatial Data and Risk Information in Hands of Property Insurance Companies](https://blogs.nvidia.com/blog/2021/05/21/cape-analytics-computer-vision/)
-* [RedisAI](https://github.com/RedisAI/RedisAI) is a Redis module for executing Deep Learning/Machine Learning models and managing their data
-* [gdal-unet](https://github.com/isaaccorley/gdal-unet) -> Run pretrained U-Net inference through the GDAL CLI without requiring Python at deploy time
+For a binary decision, precision is TP / (TP + FP), recall is TP / (TP + FN) and the false positive rate is FP / (FP + TN). F1 is the harmonic mean of precision and recall. State how you handle zero denominators.
 
-## Using lambda functions - i.e. serverless
-Using lambda functions allows inference without having to configure or manage the underlying infrastructure
-* On AWS either use regular lambdas from AWS or [SageMaker Serverless Inference](https://docs.aws.amazon.com/sagemaker/latest/dg/serverless-endpoints.html)
-* [Deploying PyTorch on AWS Lambda](https://aws.amazon.com/blogs/machine-learning/using-container-images-to-run-pytorch-models-in-aws-lambda/)
-* [Example deployment behind an API Gateway Proxy](https://github.com/philschmid/cdk-samples/tree/master/sagemaker-serverless-huggingface-endpoint)
+* 🟢 [olmoearth_inferenceX](https://github.com/2imi9/olmoearth_inferenceX) → Evaluate Earth observation maps with reference samples.
+* 🟢 [PaPPI](https://github.com/microsoft/PaPPI) → Estimate uncertainty with prediction-powered inference.
+* 🟡 [Object Detection Metrics](https://github.com/rafaelpadilla/Object-Detection-Metrics) → Calculate Pascal VOC metrics from prediction files. · *Legacy Qt dependencies need checking.*
+* [Accuracy and precision](https://en.wikipedia.org/wiki/Accuracy_and_precision#In_binary_classification) → Definitions for binary classification.
+* [Beyond classification accuracy](https://machinelearningmastery.com/classification-accuracy-is-not-enough-more-performance-measures-you-can-use/) → How class balance changes the interpretation of performance measures.
+* [ROC and AUC](https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc) → How decision thresholds change true and false positive rates.
 
-## Models in the browser
-The model is run in the browser itself on live images, ensuring processing is always with the latest model available and removing the requirement for dedicated server side inferencing
-* [Classifying satellite imagery - Made with TensorFlow.js YoutTube video](https://www.youtube.com/watch?v=9zqjgeqc-ew)
+## Hosted notebooks and GPUs
 
-## Model optimisation for deployment
-The general approaches are outlined in [this article from NVIDIA](https://developer.nvidia.com/blog/preparing-models-for-object-detection-with-real-and-synthetic-data-and-tao-toolkit/) which discusses fine tuning a model pre-trained on synthetic data (Rareplanes) with 10% real data, then pruning the model to reduce its size, before quantizing the model to improve inference speed. There are also toolkits for optimisation, in particular [ONNX](https://onnxruntime.ai/docs/) which is framework agnostic.
+Small experiments can run on CPU. For larger runs, check accelerator availability, quotas and costs before choosing Colab, Kaggle or another provider. Save checkpoints outside the runtime and follow the provider’s usage limits. Session length and hardware can change.
 
-## MLOps
-[MLOps](https://en.wikipedia.org/wiki/MLOps) is a set of practices that aims to deploy and maintain machine learning models in production reliably and efficiently.
-* [How to Build MLOps Pipelines with GitHub Actions](https://web.archive.org/web/20231202174932/https://neptune.ai/blog/build-mlops-pipelines-with-github-actions-guide)
+* 🟡 [Google Colab](https://colab.research.google.com) → Run notebooks on managed hardware. · *Accelerator availability varies by account.*
+* 🟡 [Lightning AI](https://lightning.ai/) → Run training jobs in hosted environments. · *Hosted compute requires an account.*
+* 🟡 [SageMaker Studio Lab](https://studiolab.sagemaker.aws/) → Run hosted Jupyter notebooks. · *Studio Lab account approval required.*
+* [Colab paid plans](https://colab.research.google.com/signup) → Pricing and plan information for managed notebooks.
+* [Practical Deep Learning for Coders](https://course19.fast.ai) → Historical fast.ai course from 2019. Provider availability and notebook setup may have changed.
 
-## Model monitoring
-Once your model is deployed you will want to monitor for data errors, broken pipelines, and model performance degradation/drift [ref](https://towardsdatascience.com/deploy-and-monitor-your-ml-application-with-flask-and-whylabs-4cd1e757c94b)
-* [Blog post by Neptune: Doing ML Model Performance Monitoring The Right Way](https://web.archive.org/web/20251006161102/https://neptune.ai/blog/ml-model-performance-monitoring)
-* [whylogs](https://github.com/whylabs/whylogs) -> Profile and monitor your ML data pipeline end-to-end
+## Model deployment
 
-## Model tracking, versioning, specification & compilation
-* [dvc](https://dvc.org/) -> a git extension to keep track of changes in data, source code, and ML models together
-* [Weights and Biases](https://wandb.ai/) -> keep track of your ML projects. Log hyperparameters and output metrics from your runs, then visualize and compare results and quickly share findings with your colleagues
-* [geo-ml-model-catalog](https://github.com/radiantearth/geo-ml-model-catalog) -> provides a common metadata definition for ML models that operate on geospatial data
-* [fAIr-models](https://github.com/hotosm/fAIr-models) -> model registry and ML pipeline orchestration for deployable GeoAI models, using STAC, MLflow, and ZenML
-* [hummingbird](https://github.com/microsoft/hummingbird) ->  a library for compiling trained traditional ML models into tensor computations, e.g. scikit learn model to pytorch for fast inference on a GPU
-* [deepchecks](https://github.com/deepchecks/deepchecks) -> Deepchecks is a Python package for comprehensively validating your machine learning models and data with minimal effort
+Test a known input against the local model before wrapping it in an HTTP or gRPC service. Record expected band order, shape, units, coordinate system and response format. Compare deployed predictions with the local result and measure latency on representative scenes.
 
-# AWS
-* Host your data on [S3](https://aws.amazon.com/s3/) and metadata in a db such as [postgres](https://aws.amazon.com/rds/postgresql/)
-* For batch processing use [Batch](https://aws.amazon.com/batch/). GPU instances are available for [batch deep learning](https://aws.amazon.com/blogs/compute/deep-learning-on-aws-batch/) inferencing.
-* If processing can be performed in 15 minutes or less, serverless [Lambda](https://aws.amazon.com/lambda/) functions are an attractive option owing to their ability to scale. Note that lambda may not be a particularly quick solution for deep learning applications, since you do not have the option to batch inference on a GPU. Creating a docker container with all the required dependencies can be a challenge. To get started read [Using container images to run PyTorch models in AWS Lambda](https://aws.amazon.com/blogs/machine-learning/using-container-images-to-run-pytorch-models-in-aws-lambda/) and for an image classification example [checkout this repo](https://github.com/aws-samples/aws-lambda-docker-serverless-inference). Also read [Processing satellite imagery with serverless architecture](https://aws.amazon.com/blogs/compute/processing-satellite-imagery-with-serverless-architecture/) which discusses queuing & lambda. Sagemaker also supports server less inference, see  [SageMaker Serverless Inference](https://docs.aws.amazon.com/sagemaker/latest/dg/serverless-endpoints.html). For managing a serverless infrastructure composed of multiple lambda functions use [AWS SAM](https://docs.aws.amazon.com/serverless-application-model/index.html)
-* [Sagemaker](https://aws.amazon.com/sagemaker/) is an ecosystem of ML tools accessed via a hosted Jupyter environment & API. Read [Build GAN with PyTorch and Amazon SageMaker](https://aws.amazon.com/blogs/machine-learning/build-gan-with-pytorch-and-amazon-sagemaker/), [Run computer vision inference on large videos with Amazon SageMaker asynchronous endpoints](https://aws.amazon.com/blogs/machine-learning/run-computer-vision-inference-on-large-videos-with-amazon-sagemaker-asynchronous-endpoints/), [Use Amazon SageMaker to Build, Train, and Deploy ML Models Using Geospatial Data](https://aws.amazon.com/blogs/aws/preview-use-amazon-sagemaker-to-build-train-and-deploy-ml-models-using-geospatial-data/)
-* [SageMaker Studio Lab](https://studiolab.sagemaker.aws/) competes with Google colab being free to use with no credit card or AWS account required
-* [Deep learning AMIs](https://aws.amazon.com/machine-learning/amis/) are EC2 instances with deep learning frameworks preinstalled. They do require more setup from the user than Sagemaker but in return allow access to the underlying hardware, which makes debugging issues more straightforward. There is a [good guide to setting up your AMI instance on the Keras blog](https://blog.keras.io/running-jupyter-notebooks-on-gpu-on-aws-a-starter-guide.html). Read [Deploying the SpaceNet 6 Baseline on AWS](https://medium.com/the-downlinq/deploying-the-spacenet-6-baseline-on-aws-c811ad82da1)
-* Specifically created for deep learning inferencing is [AWS Inferentia](https://aws.amazon.com/machine-learning/inferentia/)
-* [Rekognition](https://aws.amazon.com/rekognition/custom-labels-features/) custom labels is a 'no code' annotation, training and inferencing service. Read [Training models using Satellite (Sentinel-2) imagery on Amazon Rekognition Custom Labels](https://ryfeus.medium.com/training-models-using-satellite-imagery-on-amazon-rekognition-custom-labels-dd44ac6a3812). For a comparison with Azure and Google alternatives [read this article](https://blog.roboflow.com/automl-vs-rekognition-vs-custom-vision/)
-* Use [Glue](https://aws.amazon.com/glue) for data preprocessing - or use Sagemaker
-* To orchestrate basic data pipelines use [Step functions](https://aws.amazon.com/step-functions/). Use the [AWS Step Functions Workflow Studio](https://aws.amazon.com/blogs/aws/new-aws-step-functions-workflow-studio-a-low-code-visual-tool-for-building-state-machines/) to get started. Read [Orchestrating and Monitoring Complex, Long-running Workflows Using AWS Step Functions](https://aws.amazon.com/blogs/architecture/field-notes-orchestrating-and-monitoring-complex-long-running-workflows-using-aws-step-functions/) and checkout the [aws-step-functions-data-science-sdk-python](https://github.com/aws/aws-step-functions-data-science-sdk-python)
-* If step functions are too limited or you want to write pipelines in python and use Directed Acyclic Graphs (DAGs) for workflow management, checkout hosted [AWS managed Airflow](https://aws.amazon.com/managed-workflows-for-apache-airflow/). Read [Orchestrate XGBoost ML Pipelines with Amazon Managed Workflows for Apache Airflow](https://aws.amazon.com/blogs/machine-learning/orchestrate-xgboost-ml-pipelines-with-amazon-managed-workflows-for-apache-airflow/) and checkout [amazon-mwaa-examples](https://github.com/aws-samples/amazon-mwaa-examples)
-* When developing you will definitely want to use [boto3](https://boto3.amazonaws.com/v1/documentation/api/latest/index.html) and probably [aws-data-wrangler](https://github.com/awslabs/aws-data-wrangler)
-* For managing infrastructure use [Terraform](https://www.terraform.io/). Alternatively if you wish to use TypeScript, JavaScript, Python, Java, or C# checkout [AWS CDK](https://aws.amazon.com/cdk/), although I found relatively few examples to get going using python
-* [AWS Ground Station now supports data delivery to Amazon S3](https://aws.amazon.com/about-aws/whats-new/2021/04/aws-ground-station-now-supports-data-delivery-to-amazon-s3/)
-* [Redshift](https://aws.amazon.com/redshift/) is a fast, scalable data warehouse that can extend queries to S3. Redshift is based on PostgreSQL but [has some differences](https://docs.aws.amazon.com/redshift/latest/dg/c_redshift-and-postgres-sql.html). Redshift supports geospatial data.
-* [AWS App Runner](https://aws.amazon.com/blogs/containers/introducing-aws-app-runner/) enables quick deployment of containers as apps
-* [AWS Athena](https://aws.amazon.com/athena/) allows running SQL queries against CSV files stored on S3. Serverless so pay only for the queries you run
-* If you are using pytorch checkout [the S3 plugin for pytorch](https://aws.amazon.com/blogs/machine-learning/announcing-the-amazon-s3-plugin-for-pytorch/) which provides streaming data access
-* [Amazon AppStream 2.0](https://aws.amazon.com/appstream2/) is a service to securely share desktop apps over the internet
-* [aws-gdal-robot](https://github.com/mblackgeo/aws-gdal-robot) -> A proof of concept implementation of running GDAL based jobs using AWS S3/Lambda/Batch
-* [Building a robust data pipeline for processing Satellite Imagery at scale](https://medium.com/fasal-engineering/building-a-robust-data-pipeline-for-processing-satellite-imagery-at-scale-808700b008cd) using AWS services & Airflow
-* [Using artificial intelligence to detect product defects with AWS Step Functions](https://aws.amazon.com/blogs/compute/using-artificial-intelligence-to-detect-product-defects-with-aws-step-functions/) -> demonstrates image classification workflow
-* [sagemaker-defect-detection](https://github.com/awslabs/sagemaker-defect-detection) -> demonstrates object detection training and deployment
-* [How do you process space data and imagery in low earth orbit?](https://www.aboutamazon.com/news/aws/how-do-you-process-space-data-and-imagery-in-low-earth-orbit) -> Snowcone is a standalone computer that can run AWS services at the edge, and has been demonstraed on the ISS (International space station)
-* [Amazon OpenSearch](https://aws.amazon.com/opensearch-service/) -> can be used to create a visual search service
-* [Automated Earth observation using AWS Ground Station Amazon S3 data delivery](https://aws.amazon.com/blogs/publicsector/automated-earth-observation-aws-ground-station-amazon-s3-data-delivery/)
-* [Satellogic makes Earth observation data more accessible and affordable with AWS](https://aws.amazon.com/blogs/publicsector/satellogic-makes-earth-observation-data-more-accessible-affordable-aws/)
-* [Analyze terabyte-scale geospatial datasets with Dask and Jupyter on AWS](https://aws.amazon.com/blogs/publicsector/analyze-terabyte-scale-geospatial-datasets-with-dask-and-jupyter-on-aws/)
-* [How SkyWatch built its satellite imagery solution using AWS Lambda and Amazon EFS](https://aws.amazon.com/blogs/storage/how-skywatch-built-its-imagery-solution-using-aws-lambda-and-amazon-efs/)
-* [Identify mangrove forests using satellite image features using Amazon SageMaker Studio and Amazon SageMaker Autopilot](https://aws.amazon.com/blogs/machine-learning/part-2-identify-mangrove-forests-using-satellite-image-features-using-amazon-sagemaker-studio-and-amazon-sagemaker-autopilot/)
-* [Detecting invasive Australian tree ferns in Hawaiian forests](https://aws.amazon.com/blogs/machine-learning/automated-scalable-and-cost-effective-ml-on-aws-detecting-invasive-australian-tree-ferns-in-hawaiian-forests/)
-* [Improve ML developer productivity with Weights & Biases: A computer vision example on Amazon SageMaker](https://aws.amazon.com/blogs/machine-learning/improve-ml-developer-productivity-with-weights-biases-a-computer-vision-example-on-amazon-sagemaker/)
-* [terraform-aws-tile-service](https://github.com/addresscloud/terraform-aws-tile-service) -> Terraform module to create a vector tile service using Amazon API Gateway and S3
-* [sagemaker-ssh-helper](https://github.com/aws-samples/sagemaker-ssh-helper) -> A helper library to connect into Amazon SageMaker with AWS Systems Manager and SSH
-* [Hosting YOLOv8 PyTorch models on Amazon SageMaker Endpoints](https://aws.amazon.com/blogs/machine-learning/hosting-yolov8-pytorch-model-on-amazon-sagemaker-endpoints/)
-* [Automatically convert satellite imagery to Cloud-Optimized GeoTIFFs for hosting in Amazon S3](https://aws.amazon.com/blogs/storage/automatically-convert-satellite-imagery-to-cloud-optimized-geotiffs-for-hosting-in-amazon-s3/)
-* [How to deploy your ML model using DagsHub+MLflow+AWS Lambda](https://towardsdatascience.com/how-to-deploy-your-ml-model-using-dagshub-mlflow-aws-lambda-c85e07b06ef6)
-* [AWS-Based Deployment for a Solar Plant Detection from Satellite Imagery](https://github.com/FederCO23/AWS-ML_Satellite_Deployment)
-* [Leveraging Geospatial Foundation Models (GeoFMs) for Earth-Scale Remote Ecosystem Monitoring](https://github.com/aws-samples/sample-geospatial-foundation-models-on-aws) -> with [blog post](https://aws.amazon.com/blogs/machine-learning/revolutionizing-earth-observation-with-geospatial-foundation-models-on-aws/)
+* 🟢 [Anaximander](https://github.com/microsoft/nxmndr) → Serve geospatial inference over gRPC.
+* 🟢 [NI4OS-RSSC](https://github.com/risojevicv/NI4OS-RSSC) → Classify remote sensing scenes with a web service.
+* 🟡 [Airbus ship detection](https://github.com/jancervenka/airbus-ship-detection) → Train a detector or serve a Keras model. · *Supply or train the checkpoint.*
+* 🟡 [Async PyTorch gRPC serving](https://github.com/FrancescoSaverioZuppichini/deploy-models-with-grpc-pytorch-asyncio) → Send an example image to a ResNet service. · *Example targets Python 3.9.*
+* 🟡 [BMW YOLOv4 training automation](https://github.com/BMW-InnovationLab/BMW-YOLOv4-Training-Automation) → Build a Darknet container for detection. · *Check legacy Darknet build dependencies.*
+* 🟡 [clearcut_detection](https://github.com/QuantuMobileSoftware/clearcut_detection) → Serve forest clearing predictions with Django. · *Request weights from the maintainers.*
+* 🟡 [FastAPI TensorFlow backend](https://github.com/SoySauceNZ/backend) → Serve crash severity predictions with FastAPI. · *Train the missing model separately.*
+* 🟡 [FTW inference API](https://github.com/fieldsoftheworld/ftw-inference-api) → Predict field boundaries and return GeoJSON. · *Package and repository licences disagree.*
+* 🟡 [Geospatial web service](https://hatarilabs.com/ih-en/how-to-make-a-geospatial-rest-api-web-service-with-python-flask-and-shapely-tutorial) → Expose geospatial data through a Python API. · *Dependency versions are unspecified.*
+* 🟡 [Keras REST API walkthrough](https://blog.keras.io/building-a-simple-keras-deep-learning-rest-api.html) → Wrap image classification in a Flask endpoint. · *Legacy Keras APIs need updating.*
+* 🟡 [openEO Geospatial AI Playbook](https://github.com/Open-EO/openeo-python-client/blob/master/docs/cookbook/geospatial-ai-playbook.md) → Train, package and validate a geospatial model. · *Requires access to an openEO backend.*
+* 🟡 [Sat2Graph inference server](https://github.com/songtaohe/Sat2Graph/tree/master/docker) → Extract road graphs from aerial tiles. · *Container restricted to academic use.*
+* 🟡 [Scaling a Keras REST API](https://www.pyimagesearch.com/2018/01/29/scalable-keras-deep-learning-rest-api/) → Queue prediction requests using Redis. · *Legacy serving dependencies need checking.*
+* 🟡 [simple-keras-rest-api](https://github.com/jrosebr1/simple-keras-rest-api) → Send an image to a local Flask predictor. · *Keras and TensorFlow versions unspecified.*
+* [Detection on terabyte-scale imagery](https://github.com/orhannurkan/API-algorithm-for-terabyte-size-images-) → Illustrated algorithm for splitting and combining predictions. The author explicitly withholds the company implementation.
 
-# Google Cloud
-* For storage use [Cloud Storage](https://cloud.google.com/storage) (AWS S3 equivalent)
-* For data warehousing use [BigQuery](https://cloud.google.com/bigquery) (AWS Redshift equivalent). Visualize massive spatial datasets directly in BigQuery using [CARTO](https://carto.com/bigquery-tiler/)
-* For model training use [Vertex](https://cloud.google.com/vertex-ai) (AWS Sagemaker equivalent)
-* For containerised apps use [Cloud Run](https://cloud.google.com/run) (AWS App Runner equivalent but can scale to zero)
+## Serving and optimisation
 
-# Microsoft Azure
-* [ShipDetection](https://github.com/microsoft/ShipDetection) -> use the Azure Custom Vision service to train an object detection model that can detect and locate ships in a satellite image
-* [SwimmingPoolDetection](https://github.com/retkowsky/SwimmingPoolDetection) -> Swimming pool detection with Azure Custom Vision
-* [Geospatial analysis with Azure Synapse Analytics](https://docs.microsoft.com/en-us/azure/architecture/industries/aerospace/geospatial-processing-analytics) and [repo](https://github.com/Azure/Azure-Orbital-Analytics-Samples)
-* [AIforEarthDataSets](https://github.com/microsoft/AIforEarthDataSets) -> Notebooks and documentation for AI-for-Earth managed datasets on Azure
+Check operator support before converting or quantising a model. Compare accuracy, memory use and latency on the target hardware. Browser deployments also need a strategy for model downloads and cache updates.
 
-# State of the art engineering
-* Compute and data storage are on the cloud. Read how [Planet](https://cloud.google.com/customers/planet) and [Airbus](https://cloud.google.com/customers/airbus) use the cloud
-* Traditional data formats aren't designed for processing on the cloud, so new standards are evolving such as [COG](https://github.com/robmarkcole/satellite-image-deep-learning#cloud-optimised-geotiff-cog) and [STAC](https://github.com/robmarkcole/satellite-image-deep-learning#spatiotemporal-asset-catalog-specification-stac)
-* Google Earth Engine and Microsoft Planetary Computer are democratising access to 'planetary scale' compute
-* Google Colab and others are providing free acces to GPU compute to enable training deep learning models
-* No-code platforms and auto-ml are making ML techniques more accessible than ever
-* Serverless compute (e.g. AWS Lambda) mean that managing servers may become a thing of the past
-* Custom hardware is being developed for rapid training and inferencing with deep learning models, both in the datacenter and at the edge
-* Supervised ML methods typically require large annotated datasets, but approaches such as self-supervised and active learning require less or even no annotation
-* Computer vision traditionally delivered high performance image processing on a CPU by using compiled languages like C++, as used by OpenCV for example. The advent of GPUs are changing the paradigm, with alternatives optimised for GPU being created, such as [Kornia](https://github.com/kornia/kornia)
-* Whilst the combo of python and keras/tensorflow/pytorch are currently preeminent, new python libraries such as [Jax](https://github.com/google/jax) and alternative languages such as [Julia](https://julialang.org/) are showing serious promise
+* 🟢 [gdal-unet](https://github.com/isaaccorley/gdal-unet) → Run a U-Net on a raster using GDAL.
+* 🟢 [Hummingbird](https://github.com/microsoft/hummingbird) → Compile a fitted tree model into tensor operations.
+* 🟢 [LitServe](https://github.com/Lightning-AI/LitServe) → Serve a Python model with request batching.
+* 🟢 [ONNX Runtime](https://onnxruntime.ai/docs/) → Run an exported model locally on CPU.
+* 🟢 [TensorFlow Serving](https://github.com/tensorflow/serving) → Serve a SavedModel over HTTP.
+* 🟡 [NVIDIA TAO object detection](https://developer.nvidia.com/blog/preparing-models-for-object-detection-with-real-and-synthetic-data-and-tao-toolkit/) → Fine-tune a detector with real and synthetic imagery. · *Requires NVIDIA tooling and hardware.*
+* 🟡 [RedisAI](https://github.com/RedisAI/RedisAI) → Execute inference through a Redis module. · *Unmaintained with restrictive licensing.*
+* 🟡 [SageMaker inference toolkit](https://github.com/aws/sagemaker-inference-toolkit) → Package a model for a SageMaker container. · *Archived toolkit requires compatibility checks.*
+* 🟡 [TensorRT_Inference](https://github.com/lzh420202/TensorRT_Inference) → Run oriented object detection on Jetson. · *Requires a legacy JetPack environment.*
+* 🟡 [TorchServe](https://github.com/pytorch/serve) → Serve archived PyTorch models. · *No further security patches planned.*
+* 🟡 [Triton Inference Server](https://github.com/triton-inference-server/server) → Serve models from a local model repository. · *Quick start requires compatible NVIDIA hardware.*
+* [TensorFlow.js satellite classification](https://www.youtube.com/watch?v=9zqjgeqc-ew) → Video demonstration of browser-based inference.
 
-# Web apps
-Flask is often used to serve up a simple web app that can expose a ML model
-* [FastMap](https://github.com/butlerbt/FastMap) -> Flask deployment of deep learning model performing segmentation task on aerial imagery building footprints
-* [Querying Postgres with Python Fastapi Backend and Leaflet-Geoman Frontend](https://geo.rocks/post/leaflet-geoman-fastapi-postgis/)
-* [cropcircles](https://github.com/doersino/cropcircles) -> a purely-client-side web app originally designed for accurately cropping circular center pivot irrigation fields from aerial imagery
-* [django-large-image](https://github.com/ResonantGeoData/django-large-image) -> Django endpoints for working with large images for tile serving
-* [Earth Classification API](https://github.com/conlamon/satellite-classification-flask-api) -> Flask based app that serves a CNN model and interfaces with a React and Leaflet front-end
-* [Demo flask map app](https://github.com/kdmayer/flask_tutorial) -> Building Python-based, database-driven web applications (with maps!) using Flask, SQLite, SQLAlchemy and MapBox
-* [greppo](https://github.com/greppo-io/greppo) -> Build & deploy geospatial applications quick and easy. Read [Build a geospatial dashboard in Python using Greppo](https://towardsdatascience.com/build-a-geospatial-dashboard-in-python-using-greppo-60aff44ba6c9)
-* [localtileserver](https://github.com/banesullivan/localtileserver) -> image tile server for viewing geospatial rasters with ipyleaflet, folium, or CesiumJS locally in Jupyter or remotely in Flask applications. Checkout [bokeh-tiler](https://github.com/avanetten/bokeh-tiler) 
-* [flask-geocoding-webapp](https://github.com/mblackgeo/flask-geocoding-webapp) -> A quick example Flask application for geocoding and rendering a webmap using Folium/Leaflet
-* [flask-vector-tiles](https://github.com/mblackgeo/flask-vector-tiles) -> A simple Flask/leaflet based webapp for rendering vector tiles from PostGIS
-* [Crash Severity Prediction](https://github.com/SoySauceNZ/web-app) -> using CAS Open Data and Maxar Satellite Imagery, React app
-* [wildfire-detection-from-satellite-images-ml](https://github.com/shrey24/wildfire-detection-from-satellite-images-ml) -> simple flask app for classification
-* [SlumMappingViaRemoteSensingImagery](https://github.com/hamna-moieez/SlumMappingViaRemoteSensingImagery) -> learning slum segmentation and localization using satellite imagery and visualising on a flask app
-* [cloud-removal-deploy](https://github.com/XavierJiezou/cloud-removal-deploy) -> flask app for cloud removal
-* [clearcut_detection](https://github.com/QuantuMobileSoftware/clearcut_detection) -> research & web-service for clearcut detection
-* [staticmaps-function](https://github.com/pamelafox/staticmaps-function) -> A FastAPI that can generate maps using the py-staticmaps package. Designed for deployment to Azure Functions
+## Tracking and monitoring
 
-# Neural nets in space
-Processing on board a satellite allows less data to be downlinked. e.g. super-resolution image might take 8 images to generate, then a single image is downlinked. Other applications include cloud detection and collision avoidance.
-* [Lockheed Martin and USC to Launch Jetson-Based Nanosatellite for Scientific Research Into Orbit - Aug 2020](https://news.developer.nvidia.com/lockheed-martin-usc-jetson-nanosatellite/) - One app that will run on the GPU-accelerated satellite is SuperRes, an AI-based application developed by Lockheed Martin, that can automatically enhance the quality of an image.
-* [Intel to place movidius in orbit to filter images of clouds at source - Oct 2020](https://techcrunch.com/2020/10/20/intel-is-providing-the-smarts-for-the-first-satellite-with-local-ai-processing-on-board/) - Getting rid of these images before they’re even transmitted means that the satellite can actually realize a bandwidth savings of up to 30%
-* [WorldFloods](https://watchers.news/2021/07/11/worldfloods-ai-pioneered-at-oxford-for-global-flood-mapping-launches-into-space/) will pioneer the detection of global flood events from space, launched on June 30, 2021. [This paper](https://arxiv.org/pdf/1910.03019.pdf) describes the model which is run on Intel Movidius Myriad2 hardware capable of processing a 12 MP image in less than a minute
-* [Sony’s Spresense microcontroller board is going to space](https://developer.sony.com/posts/the-spresense-microcontroller-board-launched-in-space/) -> vision applications include cloud detection, [more details here](https://www.hackster.io/dhruvsheth_/to-space-and-beyond-with-edgeimpulse-and-sony-s-spresense-d87a70)
-* [Palantir Edge AI in Space](https://blog.palantir.com/edge-ai-in-space-93d793433a1e) -> using NVIDIA Jetson for ship/aircraft/cloud detection & land cover segmentation
-* [Spiral Blue](https://spiralblue.space/) -> startup building edge computers to run AI analytics on-board satellites
-* [RaVAEn](https://github.com/spaceml-org/RaVAEn) -> a lightweight, unsupervised approach for change detection in satellite data based on Variational Auto-Encoders (VAEs) with the specific purpose of on-board deployment. It flags changed areas to prioritise for downlink, shortening the response time
-* [AWS successfully runs AWS compute and machine learning services on an orbiting satellite in a first-of-its kind space experiment](https://aws.amazon.com/blogs/publicsector/aws-successfully-runs-aws-compute-machine-learning-services-orbiting-satellite-first-space-experiment/)
-* [An Overview of Model Compression Techniques for Deep Learning in Space](https://medium.com/gsi-technology/an-overview-of-model-compression-techniques-for-deep-learning-in-space-3fd8d4ce84e5)
+Version the data, code and model together. Track failed requests, input drift and performance on newly labelled scenes. Keep a tested rollback path.
+
+* 🟢 [Deepchecks](https://github.com/deepchecks/deepchecks) → Validate datasets and models locally.
+* 🟢 [DVC](https://dvc.org/) → Version local training data and pipeline stages.
+* 🟢 [fAIr-models](https://github.com/hotosm/fAIr-models) → Register, fine-tune and serve models locally.
+* 🟢 [whylogs](https://github.com/whylabs/whylogs) → Profile data locally before and after deployment.
+* 🟡 [Flask and WhyLabs monitoring](https://towardsdatascience.com/deploy-and-monitor-your-ml-application-with-flask-and-whylabs-4cd1e757c94b) → Monitor a deployed prediction service. · *Hosted integration needs checking.*
+* 🟡 [GitHub Actions for MLOps](https://web.archive.org/web/20231202174932/https://neptune.ai/blog/build-mlops-pipelines-with-github-actions-guide) → Automate a training pipeline. · *Archived integration examples need updating.*
+* 🟡 [Weights & Biases](https://wandb.ai/) → Track experiments in a hosted workspace. · *Hosted dashboard requires an account.*
+* [Geospatial model catalogue](https://github.com/radiantearth/geo-ml-model-catalog) → Historical specification. Its maintainers moved development to the STAC ML Model Extension.
+* [MLOps overview](https://en.wikipedia.org/wiki/MLOps) → Definitions and lifecycle concepts.
+* [Model performance monitoring](https://web.archive.org/web/20251006161102/https://neptune.ai/blog/ml-model-performance-monitoring) → Archived discussion of operational and prediction quality metrics.
+
+## AWS
+
+Check regional availability, IAM permissions, storage, data transfer and idle endpoint costs. Set a budget and remove resources after testing.
+
+* 🟡 [Amazon OpenSearch Service](https://aws.amazon.com/opensearch-service/) → Host a searchable image index. · *Requires AWS search infrastructure.*
+* 🟡 [Amazon S3](https://aws.amazon.com/s3/) → Store training images and model outputs. · *Requires AWS storage permissions.*
+* 🟡 [Amazon SageMaker](https://aws.amazon.com/sagemaker/) → Manage training jobs and inference endpoints. · *Requires AWS compute access.*
+* 🟡 [Amazon WorkSpaces Applications](https://aws.amazon.com/appstream2/) → Stream a desktop application to remote users. · *Requires managed streaming capacity.*
+* 🟡 [Asynchronous video inference](https://aws.amazon.com/blogs/machine-learning/run-computer-vision-inference-on-large-videos-with-amazon-sagemaker-asynchronous-endpoints/) → Run long video jobs on a SageMaker endpoint. · *Requires SageMaker and S3 access.*
+* 🟡 [Athena](https://aws.amazon.com/athena/) → Query files stored in S3. · *Requires AWS query permissions.*
+* 🟡 [AWS App Runner](https://aws.amazon.com/blogs/containers/introducing-aws-app-runner/) → Maintain an existing container deployment. · *Existing AWS App Runner customers only.*
+* 🟡 [AWS Batch](https://aws.amazon.com/batch/) → Schedule containerised training jobs. · *Requires AWS compute permissions.*
+* 🟡 [AWS Inferentia](https://aws.amazon.com/machine-learning/inferentia/) → Deploy a compiled model on inference accelerators. · *Needs compatible AWS accelerator instances.*
+* 🟡 [Deep Learning AMIs](https://aws.amazon.com/machine-learning/amis/) → Start an EC2 machine with ML dependencies. · *Requires EC2 access and billing.*
+* 🟡 [Deep learning on AWS Batch](https://aws.amazon.com/blogs/compute/deep-learning-on-aws-batch/) → Submit a training job to a GPU queue. · *Requires AWS provisioning and GPU quota.*
+* 🟡 [GAN training on SageMaker](https://aws.amazon.com/blogs/machine-learning/build-gan-with-pytorch-and-amazon-sagemaker/) → Train a PyTorch generator in a managed job. · *Requires AWS and compatible training images.*
+* 🟡 [Keras notebook setup on EC2](https://blog.keras.io/running-jupyter-notebooks-on-gpu-on-aws-a-starter-guide.html) → Configure a GPU notebook server. · *Legacy EC2 setup needs updating.*
+* 🟡 [RDS for PostgreSQL](https://aws.amazon.com/rds/postgresql/) → Host imagery metadata in a relational database. · *Requires a managed database.*
+* 🟡 [Redshift](https://aws.amazon.com/redshift/) → Query imagery metadata in a data warehouse. · *Requires AWS warehouse access.*
+* 🟡 [Rekognition Custom Labels](https://aws.amazon.com/rekognition/custom-labels-features/) → Train a managed image classifier or detector. · *Requires AWS access and billing.*
+* 🟡 [Sentinel-2 with Rekognition](https://ryfeus.medium.com/training-models-using-satellite-imagery-on-amazon-rekognition-custom-labels-dd44ac6a3812) → Train a satellite classifier with Custom Labels. · *Requires Rekognition project access.*
+* 🟡 [SpaceNet 6 baseline](https://medium.com/the-downlinq/deploying-the-spacenet-6-baseline-on-aws-c811ad82da1) → Train on radar and optical imagery in AWS. · *Requires AWS compute and challenge data.*
+* [Comparing cloud vision services](https://blog.roboflow.com/automl-vs-rekognition-vs-custom-vision/) → Historical comparison of AutoML, Rekognition and Custom Vision.
+* [Redshift and PostgreSQL differences](https://docs.aws.amazon.com/redshift/latest/dg/c_redshift-and-postgres-sql.html) → Compatibility notes for porting SQL queries.
+* [S3 plugin for PyTorch](https://aws.amazon.com/blogs/machine-learning/announcing-the-amazon-s3-plugin-for-pytorch/) → Historical announcement of the original plugin. Check current tooling before adopting its interface.
+* [SageMaker launch preview](https://aws.amazon.com/blogs/aws/preview-use-amazon-sagemaker-to-build-train-and-deploy-ml-models-using-geospatial-data/) → Historical preview of managed training and deployment. Interfaces have since changed.
+
+### AWS serverless inference
+
+Measure startup time and memory with the actual model. For long-running jobs, consider asynchronous processing or batch workers.
+
+* 🟡 [AWS Lambda](https://aws.amazon.com/lambda/) → Run event-driven inference. · *Requires AWS deployment permissions.*
+* 🟡 [AWS SAM](https://docs.aws.amazon.com/serverless-application-model/index.html) → Deploy a serverless stack from a template. · *Deployment requires AWS credentials.*
+* 🟡 [DagsHub, MLflow and Lambda](https://towardsdatascience.com/how-to-deploy-your-ml-model-using-dagshub-mlflow-aws-lambda-c85e07b06ef6) → Deploy a tracked model to a serverless function. · *Requires membership and cloud credentials.*
+* 🟡 [Lambda container samples](https://github.com/aws-samples/aws-lambda-docker-serverless-inference) → Serve a model from a container image. · *Requires AWS deployment permissions.*
+* 🟡 [PyTorch on AWS Lambda](https://aws.amazon.com/blogs/machine-learning/using-container-images-to-run-pytorch-models-in-aws-lambda/) → Package inference in a Lambda container. · *Requires AWS deployment permissions.*
+* 🟡 [SageMaker Serverless Inference](https://docs.aws.amazon.com/sagemaker/latest/dg/serverless-endpoints.html) → Deploy a managed serverless endpoint. · *Requires AWS access and billing.*
+* 🟡 [SageMaker with API Gateway](https://github.com/philschmid/cdk-samples/tree/master/sagemaker-serverless-huggingface-endpoint) → Deploy a Hugging Face model with CDK. · *Requires AWS and legacy CDK checks.*
+* 🟡 [Serverless satellite processing](https://aws.amazon.com/blogs/compute/processing-satellite-imagery-with-serverless-architecture/) → Split and process large images using queued functions. · *Requires AWS infrastructure and permissions.*
+
+### AWS infrastructure and orchestration
+
+* 🟡 [Amazon MWAA examples](https://github.com/aws-samples/amazon-mwaa-examples) → Run example DAGs on managed Airflow. · *Requires managed Airflow access.*
+* 🟡 [Automated COG conversion](https://aws.amazon.com/blogs/storage/automatically-convert-satellite-imagery-to-cloud-optimized-geotiffs-for-hosting-in-amazon-s3/) → Convert new imagery to cloud-optimised GeoTIFFs. · *Requires AWS deployment permissions.*
+* 🟡 [AWS CDK](https://aws.amazon.com/cdk/) → Define cloud resources in application code. · *Requires AWS deployment access.*
+* 🟡 [AWS GDAL Robot](https://github.com/mblackgeo/aws-gdal-robot) → Convert uploaded TIFFs using Lambda and Batch. · *AWS setup and licensing need checking.*
+* 🟡 [AWS Glue](https://aws.amazon.com/glue) → Prepare data through managed ETL jobs. · *Requires AWS data permissions.*
+* 🟡 [AWS SDK for pandas](https://github.com/awslabs/aws-data-wrangler) → Read and write tabular data on AWS. · *Requires access to AWS data.*
+* 🟡 [Boto3](https://boto3.amazonaws.com/v1/documentation/api/latest/index.html) → Use Python to control AWS resources. · *AWS operations require credentials.*
+* 🟡 [Managed Workflows for Apache Airflow](https://aws.amazon.com/managed-workflows-for-apache-airflow/) → Schedule and monitor DAGs. · *Requires a provisioned AWS environment.*
+* 🟡 [SageMaker SSH helper](https://github.com/aws-samples/sagemaker-ssh-helper) → Connect to managed training and inference resources. · *Requires IAM and Systems Manager permissions.*
+* 🟡 [Step Functions](https://aws.amazon.com/step-functions/) → Coordinate multi-stage inference jobs. · *Requires AWS workflow permissions.*
+* 🟡 [Step Functions Data Science SDK](https://github.com/aws/aws-step-functions-data-science-sdk-python) → Define AWS workflows in Python. · *Execution requires AWS credentials.*
+* 🟡 [Terraform](https://www.terraform.io/) → Provision repeatable cloud infrastructure. · *Cloud deployment requires provider credentials.*
+* 🟡 [terraform-aws-tile-service](https://github.com/addresscloud/terraform-aws-tile-service) → Deploy a raster and vector tile service. · *Requires AWS deployment permissions.*
+* 🟡 [Workflow Studio](https://aws.amazon.com/blogs/aws/new-aws-step-functions-workflow-studio-a-low-code-visual-tool-for-building-state-machines/) → Design a state machine visually. · *Requires AWS console access.*
+* 🟡 [XGBoost pipelines with Airflow](https://aws.amazon.com/blogs/machine-learning/orchestrate-xgboost-ml-pipelines-with-amazon-managed-workflows-for-apache-airflow/) → Orchestrate managed training jobs. · *Requires Airflow and AWS compute.*
+* [Ground Station delivery to S3](https://aws.amazon.com/about-aws/whats-new/2021/04/aws-ground-station-now-supports-data-delivery-to-amazon-s3/) → Announcement of a satellite downlink integration.
+* [Monitoring long-running workflows](https://aws.amazon.com/blogs/architecture/field-notes-orchestrating-and-monitoring-complex-long-running-workflows-using-aws-step-functions/) → Architecture notes on orchestrating and observing complex jobs.
+* [Scaling satellite processing](https://medium.com/fasal-engineering/building-a-robust-data-pipeline-for-processing-satellite-imagery-at-scale-808700b008cd) → Architecture article on imagery pipelines. The publisher blocked automated retrieval, so the scope comes from the original listing.
+
+### AWS examples
+
+* 🟡 [Automated Earth observation](https://aws.amazon.com/blogs/publicsector/automated-earth-observation-aws-ground-station-amazon-s3-data-delivery/) → Process a Ground Station data delivery. · *Requires Ground Station access.*
+* 🟡 [Defect detection with serverless inference](https://aws.amazon.com/blogs/compute/using-artificial-intelligence-to-detect-product-defects-with-aws-step-functions/) → Process uploaded images through an AWS model. · *Requires AWS deployment permissions.*
+* 🟡 [Earth observation with foundation models](https://aws.amazon.com/blogs/machine-learning/revolutionizing-earth-observation-with-geospatial-foundation-models-on-aws/) → Follow a cloud foundation model walkthrough. · *Requires AWS model deployment access.*
+* 🟡 [Geospatial foundation models on AWS](https://github.com/aws-samples/sample-geospatial-foundation-models-on-aws) → Deploy and fine-tune a geospatial model. · *Requires AWS resources and input data.*
+* 🟡 [Large-scale Dask and Jupyter analysis](https://aws.amazon.com/blogs/publicsector/analyze-terabyte-scale-geospatial-datasets-with-dask-and-jupyter-on-aws/) → Run distributed geospatial analysis on Kubernetes. · *Requires a funded AWS cluster.*
+* 🟡 [Mangrove mapping](https://aws.amazon.com/blogs/machine-learning/part-2-identify-mangrove-forests-using-satellite-image-features-using-amazon-sagemaker-studio-and-amazon-sagemaker-autopilot/) → Build a SageMaker Autopilot workflow. · *Requires prepared features and SageMaker.*
+* 🟡 [SageMaker defect detection](https://github.com/awslabs/sagemaker-defect-detection) → Fine-tune a model on labelled images. · *Requires SageMaker training access.*
+* 🟡 [Solar plant detection on AWS](https://github.com/FederCO23/AWS-ML_Satellite_Deployment) → Serve predictions and mosaic the results. · *Requires AWS access, licence unclear.*
+* 🟡 [Tracking computer vision on SageMaker](https://aws.amazon.com/blogs/machine-learning/improve-ml-developer-productivity-with-weights-biases-a-computer-vision-example-on-amazon-sagemaker/) → Log training runs to Weights & Biases. · *Requires AWS and W&B accounts.*
+* 🟡 [YOLOv8 on SageMaker](https://aws.amazon.com/blogs/machine-learning/hosting-yolov8-pytorch-model-on-amazon-sagemaker-endpoints/) → Serve a PyTorch detector on a managed endpoint. · *Requires a SageMaker endpoint.*
+* [Invasive tree fern detection](https://aws.amazon.com/blogs/machine-learning/automated-scalable-and-cost-effective-ml-on-aws-detecting-invasive-australian-tree-ferns-in-hawaiian-forests/) → Case study of scalable inference on Hawaiian imagery.
+* [Processing imagery in low Earth orbit](https://www.aboutamazon.com/news/aws/how-do-you-process-space-data-and-imagery-in-low-earth-orbit) → Overview of onboard compute and downlink constraints.
+* [Satellogic data access](https://aws.amazon.com/blogs/publicsector/satellogic-makes-earth-observation-data-more-accessible-affordable-aws/) → Case study of imagery distribution through AWS.
+* [SkyWatch imagery processing](https://aws.amazon.com/blogs/storage/how-skywatch-built-its-imagery-solution-using-aws-lambda-and-amazon-efs/) → Case study on scaling serverless satellite workloads.
+
+## Google Cloud
+
+* 🟡 [BigQuery](https://cloud.google.com/bigquery) → Analyse spatial data with SQL. · *Requires Google project access.*
+* 🟡 [CARTO for BigQuery](https://carto.com/bigquery-tiler/) → Visualise spatial queries on a map. · *Requires CARTO and BigQuery access.*
+* 🟡 [Cloud Run](https://cloud.google.com/run) → Deploy a containerised inference service. · *Requires Google Cloud deployment permissions.*
+* 🟡 [Cloud Storage](https://cloud.google.com/storage) → Store imagery and model artefacts. · *Requires cloud storage permissions.*
+* 🟡 [Google Cloud AI platform](https://cloud.google.com/vertex-ai) → Run managed model training and deployment. · *Requires Google Cloud project access.*
+* 🟡 [Presto embeddings](https://nasaharvest.github.io/presto-embeddings/) → Deploy a TorchServe container for Earth Engine inference. · *Requires cloud access and legacy TorchServe.*
+* [Airbus on Google Cloud](https://cloud.google.com/customers/airbus) → Case study on hosting and processing Earth observation data.
+
+## Microsoft Azure
+
+* 🟡 [AI for Earth datasets](https://github.com/microsoft/AIforEarthDataSets) → Load environmental data using demonstration notebooks. · *Dataset endpoints need checking.*
+* 🟡 [Azure Orbital Analytics samples](https://github.com/Azure/Azure-Orbital-Analytics-Samples) → Run geospatial inference with Synapse. · *Archived Azure examples need compatibility checks.*
+* 🟡 [ShipDetection](https://github.com/microsoft/ShipDetection) → Detect ships in imagery using Custom Vision. · *Custom Vision retirement announced.*
+* 🟡 [SwimmingPoolDetection](https://github.com/retkowsky/SwimmingPoolDetection) → Import labelled aerial imagery into Custom Vision. · *Custom Vision retirement announced.*
+* [Azure Synapse geospatial architecture](https://docs.microsoft.com/en-us/azure/architecture/industries/aerospace/geospatial-processing-analytics) → Reference architecture for lakehouse processing and visualisation.
+
+## Web apps
+
+* 🟢 [cropcircles](https://github.com/doersino/cropcircles) → Crop circular irrigation fields in aerial images.
+* 🟢 [django-large-image](https://github.com/ResonantGeoData/django-large-image) → Serve large image tiles from Django.
+* 🟢 [Flask vector tiles](https://github.com/mblackgeo/flask-vector-tiles) → Serve Natural Earth boundaries with PostGIS.
+* 🟢 [localtileserver](https://github.com/banesullivan/localtileserver) → View a local raster through a tile endpoint.
+* 🟡 [bokeh-tiler](https://github.com/avanetten/bokeh-tiler) → Explore SpaceNet imagery with a Bokeh server. · *Example uses AWS credentials.*
+* 🟡 [Cloud removal deployment](https://github.com/XavierJiezou/cloud-removal-deploy) → Serve a cloud removal model through Flask. · *Requires separate weights, licence unclear.*
+* 🟡 [Crash severity web app](https://github.com/SoySauceNZ/web-app) → Display predictions for road imagery. · *Requires a separate prediction backend.*
+* 🟡 [Earth Classification API](https://github.com/conlamon/satellite-classification-flask-api) → Classify satellite tiles from location requests. · *Requires tile database and trained model.*
+* 🟡 [FastMap](https://github.com/butlerbt/FastMap) → Serve a segmentation model with Flask. · *No clear software licence.*
+* 🟡 [Flask geocoding app](https://github.com/mblackgeo/flask-geocoding-webapp) → Run a geocoding interface locally. · *No clear software licence.*
+* 🟡 [Flask map tutorial](https://github.com/kdmayer/flask_tutorial) → Build a database-backed interactive map. · *No clear software licence.*
+* 🟡 [Greppo](https://github.com/greppo-io/greppo) → Build a geospatial dashboard in Python. · *Check current geospatial dependencies.*
+* 🟡 [Greppo dashboard tutorial](https://towardsdatascience.com/build-a-geospatial-dashboard-in-python-using-greppo-60aff44ba6c9) → Visualise a dataset using GeoPandas and Greppo. · *Package versions are unpinned.*
+* 🟡 [Leaflet, FastAPI and Postgres](https://geo.rocks/post/leaflet-geoman-fastapi-postgis/) → Query a spatial database from a web map. · *Requires separate database setup.*
+* 🟡 [SlumMappingViaRemoteSensingImagery](https://github.com/hamna-moieez/SlumMappingViaRemoteSensingImagery) → Review Mask R-CNN segmentation predictions. · *Checkpoint setup and licence unclear.*
+* 🟡 [staticmaps-function](https://github.com/pamelafox/staticmaps-function) → Generate maps with a FastAPI Azure Function. · *No clear software licence.*
+* 🟡 [Wildfire detection](https://github.com/shrey24/wildfire-detection-from-satellite-images-ml) → Classify satellite imagery in a Flask app. · *Versions and licensing are unclear.*
+
+## Onboard inference
+
+Onboard filtering can reduce downlink volume. Test memory, power and latency limits on the target hardware and measure the cost of missing a rare event.
+
+* 🟡 [RaVAEn](https://github.com/spaceml-org/RaVAEn) → Evaluate a change detector for onboard prioritisation. · *Verify external data and checkpoint paths.*
+* 🟡 [Spresense and Edge Impulse](https://www.hackster.io/dhruvsheth_/to-space-and-beyond-with-edgeimpulse-and-sony-s-spresense-d87a70) → Train and deploy a small onboard classifier. · *Requires hardware and Edge Impulse access.*
+* [AWS compute in orbit](https://aws.amazon.com/blogs/publicsector/aws-successfully-runs-aws-compute-machine-learning-services-orbiting-satellite-first-space-experiment/) → Report on an in-orbit compute experiment.
+* [Flood Detection on Low Cost Orbital Hardware](https://arxiv.org/pdf/1910.03019.pdf) → Research on flood mapping from satellite imagery.
+* [Intel onboard processing](https://techcrunch.com/2020/10/20/intel-is-providing-the-smarts-for-the-first-satellite-with-local-ai-processing-on-board/) → Report on filtering satellite observations in orbit.
+* [Jetson nanosatellite](https://news.developer.nvidia.com/lockheed-martin-usc-jetson-nanosatellite/) → Announcement of a Lockheed Martin and USC research payload.
+* [Model compression in space](https://medium.com/gsi-technology/an-overview-of-model-compression-techniques-for-deep-learning-in-space-3fd8d4ce84e5) → Overview of reducing memory and compute requirements onboard.
+* [Palantir Edge AI in space](https://blog.palantir.com/edge-ai-in-space-93d793433a1e) → Onboard inference case study and mission constraints.
+* [Sony Spresense in space](https://developer.spresense.sony-semicon.com/posts/sonys-spresense-microcontroller-board-launched-into-space) → Hardware mission report and vision applications.
+* [Spiral Blue](https://spiralblue.space/) → Overview of commercial space computing hardware.
+* [WorldFloods in space](https://watchers.news/2021/07/11/worldfloods-ai-pioneered-at-oxford-for-global-flood-mapping-launches-into-space/) → Launch report on satellite flood mapping.
